@@ -20,12 +20,24 @@ export async function GET(req: Request) {
 
   const { data, error, count } = await supabase
     .from('audit_logs')
-    .select('id, tenant_id, user_id, action, entity, entity_id, details, created_at', { count: 'exact' })
+    .select('id, tenant_id, user_id, action, table_name, record_id, new_value, created_at', { count: 'exact' })
     .eq('tenant_id', orgId)
     .order('created_at', { ascending: false })
     .range(from, from + limit - 1)
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
-  return NextResponse.json({ logs: data ?? [], total: count ?? 0, page, limit })
+  // Map to frontend format
+  const logs = (data ?? []).map(log => ({
+    id: log.id,
+    tenant_id: log.tenant_id,
+    user_id: log.user_id,
+    action: log.action,
+    entity: log.table_name,
+    entity_id: log.record_id,
+    details: log.new_value as Record<string, unknown> | null,
+    created_at: log.created_at
+  }))
+
+  return NextResponse.json({ logs, total: count ?? 0, page, limit })
 }

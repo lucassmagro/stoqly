@@ -1,0 +1,276 @@
+{
+  "products": [
+    {
+      "name": "Coca-cola 2L",
+      "category": "Geral",
+      "unit": "lt",
+      "cost_price": 5,
+      "sell_price": 10,
+      "stock_current": 2,
+      "stock_min": 1,
+      "barcode": "",
+      "tenant_id": "org_3C8Gbc7Tt8S1MlRn8z9WOhovlaj",
+      "stock_max": null,
+      "active": true,
+      "id": "75e97259-d84a-4f39-85d2-7b2d0ed694a1",
+      "created_at": "2026-05-12T16:39:19.821Z",
+      "updated_at": "2026-05-12T16:39:19.821Z"
+    },
+    {
+      "tenant_id": "mock_org_id",
+      "name": "Cerveja Teste Local",
+      "category": "Teste",
+      "unit": "un",
+      "sell_price": 10,
+      "cost_price": 5,
+      "stock_current": 48,
+      "stock_min": 10,
+      "stock_max": null,
+      "barcode": "123456789",
+      "active": true,
+      "id": "2165bf03-fe59-47bc-8a81-e8956e56baf3",
+      "created_at": "2026-05-12T19:52:39.069Z",
+      "updated_at": "2026-05-12T19:52:39.071Z"
+    }
+  ],
+  "sales": [
+    {
+      "tenant_id": "mock_org_id",
+      "user_id": "user_test",
+      "channel": "counter",
+      "payment_method": "pix",
+      "subtotal": 20,
+      "discount": 0,
+      "total": 20,
+      "status": "confirmed",
+      "id": "00c04b1a-85c1-4d0d-b1c2-e8db386434a2",
+      "created_at": "2026-05-12T19:52:39.071Z",
+      "updated_at": "2026-05-12T19:52:39.071Z"
+    }
+  ],
+  "sale_items": [
+    {
+      "id": "3c9ec7a3-3bc0-4a7a-8941-30de882fa87f",
+      "sale_id": "00c04b1a-85c1-4d0d-b1c2-e8db386434a2",
+      "product_id": "2165bf03-fe59-47bc-8a81-e8956e56baf3",
+      "quantity": 2,
+      "unit_price": 10,
+      "unit_cost": null,
+      "total": 20
+    }
+  ],
+  "integration_logs": [
+    {
+      "integration": "whatsapp",
+      "productId": "SYSTEM",
+      "type": "INFO",
+      "message": "WhatsApp Business desconectado manualmente.",
+      "timestamp": "2026-05-13T23:45:28.534Z",
+      "id": "31cd13f5-e648-49f8-9496-5dab59a13eea"
+    },
+    {
+      "integration": "whatsapp",
+      "productId": "SALE",
+      "type": "SUCCESS",
+      "message": "[WhatsApp] Notificação enviada: iFood sincronizado. 10 produto(s) atualizados no iFood",
+      "timestamp": "2026-05-13T23:43:33.171Z",
+      "id": "5b0cb305-86a3-4fc5-9fd6-837a2abcf696"
+    },
+    {
+      "integration": "whatsapp",
+      "productId": "SALE",
+      "type": "SUCCESS",
+      "message": "[WhatsApp] Notificação enviada: Nova venda registrada. Venda de R$ 13,00 finalizada — 1 item(ns)",
+      "timestamp": "2026-05-13T23:39:49.938Z",
+      "id": "bc4b7141-352b-4cc4-8a04-4fe8ef2d10c7"
+    },
+    {
+      "integration": "whatsapp",
+      "productId": "STOCK",
+      "type": "SUCCESS",
+      "message": "[WhatsApp] Notificação enviada: Estoque crítico: Coca-Cola 2L. Restam apenas 1 unidades (mínimo: 4)",
+      "timestamp": "2026-05-13T23:39:49.890Z",
+      "id": "2184cdbc-896f-44dd-85d7-30bfb8e3e857"
+    },
+    {
+      "integration": "ifood",
+      "productId": "b50dfb29-a0bc-407d-b3a6-c464783c978d",
+      "type": "STOCK_SYNC",
+      "message": "Simulação: Estoque atualizado para 1",
+      "timestamp": "2026-05-13T23:39:49.352Z",
+      "id": "d84e6be7-3a02-4e60-9a4b-21d38bd3ad02"
+    },
+    {
+      "integration": "whatsapp",
+      "productId": "SALE",
+      "type": "SUCCESS",
+      "message": "[WhatsApp] Notificação enviada: Nova venda registrada. Venda de R$ 13,00 finalizada — 1 item(ns)",
+      "timestamp": "2026-05-13T23:38:56.894Z",
+      "id": "a90b0e3a-72b3-423a-8432-5212fcd2f40f"
+    },
+    {
+      "integration": "whatsapp",
+      "productId": "STOCK",
+      "type": "SUCCESS",
+      "message": "[WhatsApp] Notificação enviada: Estoque crítico: Coca-Cola 2L. Restam apenas 2 unidades (mínimo: 4)",
+      "timestamp": "2026-05-13T23:38:56.656Z",
+      "id": "eee8cc90-8553-4c6d-8160-4bdfa43f0406"
+    },
+    {
+      "integration": "ifood",
+      "productId": "b50dfb29-a0bc-407d-b3a6-c464783c978d",
+      "type": "STOCK_SYNC",
+      "message": "Simulação: Estoque atualizado para 2",
+      "timestamp": "2026-05-13T23:38:56.172Z",
+      "id": "26000388-26a9-46e6-b9de-9e7b34987456"
+    },
+    {
+      "integration": "whatsapp",
+      "productId": "SYSTEM",
+      "type": "SUCCESS",
+      "message": "WhatsApp Business conectado com sucesso.",
+      "timestamp": "2026-05-13T23:38:21.909Z",
+      "id": "cc0076bc-b3cf-4643-af9d-61f374f0aa8f"
+    },
+    {
+      "integration": "ifood",
+      "productId": "3b7e60a2-e8a6-4837-bf05-852d9039c315",
+      "type": "STOCK_SYNC",
+      "message": "Simulação: Estoque atualizado para 24",
+      "timestamp": "2026-05-13T23:04:17.502Z",
+      "id": "e2e1b0f7-c482-4fd8-b6e8-5598c762cfac"
+    },
+    {
+      "integration": "ifood",
+      "productId": "b50dfb29-a0bc-407d-b3a6-c464783c978d",
+      "type": "STOCK_SYNC",
+      "message": "Simulação: Estoque atualizado para 3",
+      "timestamp": "2026-05-13T22:58:23.120Z",
+      "id": "25dd2b6a-53a2-450c-954d-ad94ab15179e"
+    },
+    {
+      "integration": "ifood",
+      "productId": "2966848f-3890-4d05-808b-3783b840b66d",
+      "type": "STATUS_UPDATE",
+      "message": "Simulação: Status alterado para UNAVAILABLE",
+      "timestamp": "2026-05-13T03:53:57.091Z",
+      "id": "ecd9e1e6-0038-421e-b102-e97cb06291bd"
+    },
+    {
+      "integration": "ifood",
+      "productId": "2966848f-3890-4d05-808b-3783b840b66d",
+      "type": "STOCK_SYNC",
+      "message": "Simulação: Estoque atualizado para 5",
+      "timestamp": "2026-05-13T03:52:38.878Z",
+      "id": "7e407ba7-5bf9-420f-8718-bd3786e8778f"
+    },
+    {
+      "integration": "ifood",
+      "productId": "c9a061a8-1613-48f4-a284-780df24dda81",
+      "type": "STOCK_SYNC",
+      "message": "Simulação: Estoque atualizado para 5",
+      "timestamp": "2026-05-13T03:47:27.084Z",
+      "id": "c7a8b0b9-2b3f-4660-afe3-b27665ddcc15"
+    },
+    {
+      "integration": "ifood",
+      "productId": "b4eb84e1-2585-43d2-9b50-6c986a910429",
+      "type": "STOCK_SYNC",
+      "message": "Simulação: Estoque atualizado para 11",
+      "timestamp": "2026-05-13T03:35:51.347Z",
+      "id": "0c7944a0-cdb8-4410-9c50-d2c134359fd4"
+    },
+    {
+      "integration": "ifood",
+      "productId": "82bffa58-3fbf-4b02-a080-4676dbbf5b5d",
+      "type": "STOCK_SYNC",
+      "message": "Simulação: Estoque atualizado para 59",
+      "timestamp": "2026-05-12T21:25:31.192Z",
+      "id": "20f7f378-4b0c-4f95-b254-1b045e3cad26"
+    },
+    {
+      "integration": "ifood",
+      "productId": "f654acca-2548-4a0a-accf-29caabff1a93",
+      "type": "STOCK_SYNC",
+      "message": "Simulação: Estoque atualizado para 8",
+      "timestamp": "2026-05-12T20:40:33.101Z",
+      "id": "12012e39-bee4-4517-b4a0-1a096ad46715"
+    },
+    {
+      "integration": "ifood",
+      "productId": "b50dfb29-a0bc-407d-b3a6-c464783c978d",
+      "type": "STOCK_SYNC",
+      "message": "Simulação: Estoque atualizado para 4",
+      "timestamp": "2026-05-12T19:40:19.683Z",
+      "id": "059e55ea-d6af-4513-a6ec-aaecd1bbdf96"
+    },
+    {
+      "integration": "ifood",
+      "productId": "d3d390ae-cf51-4e6c-9c67-b39c9e4979a8",
+      "type": "STOCK_SYNC",
+      "message": "Simulação: Estoque atualizado para 5",
+      "timestamp": "2026-05-12T19:34:23.225Z",
+      "id": "91e239be-3138-4009-98fa-33fc5c3aa14d"
+    }
+  ],
+  "notifications": [
+    {
+      "tenant_id": "org_3C8Gbc7Tt8S1MlRn8z9WOhovlaj",
+      "type": "ifood_sync",
+      "title": "iFood sincronizado",
+      "message": "10 produto(s) atualizados no iFood",
+      "link": "/integracoes",
+      "id": "048c6e80-8fc5-4fb0-972f-b44ded393d8d",
+      "read": false,
+      "created_at": "2026-05-13T23:43:33.170Z"
+    },
+    {
+      "tenant_id": "org_3C8Gbc7Tt8S1MlRn8z9WOhovlaj",
+      "type": "venda_realizada",
+      "title": "Nova venda registrada",
+      "message": "Venda de R$ 13,00 finalizada — 1 item(ns)",
+      "link": "/vendas",
+      "id": "f9ab0962-de48-4135-9f5f-97b02c79eccf",
+      "read": false,
+      "created_at": "2026-05-13T23:39:49.935Z"
+    },
+    {
+      "tenant_id": "org_3C8Gbc7Tt8S1MlRn8z9WOhovlaj",
+      "type": "estoque_critico",
+      "title": "Estoque crítico: Coca-Cola 2L",
+      "message": "Restam apenas 1 unidades (mínimo: 4)",
+      "link": "/estoque",
+      "id": "e71cee79-3503-481d-a499-02afff753879",
+      "read": false,
+      "created_at": "2026-05-13T23:39:49.888Z"
+    },
+    {
+      "tenant_id": "org_3C8Gbc7Tt8S1MlRn8z9WOhovlaj",
+      "type": "venda_realizada",
+      "title": "Nova venda registrada",
+      "message": "Venda de R$ 13,00 finalizada — 1 item(ns)",
+      "link": "/vendas",
+      "id": "bb077056-71cf-432b-9803-a6807ffade31",
+      "read": false,
+      "created_at": "2026-05-13T23:38:56.893Z"
+    },
+    {
+      "tenant_id": "org_3C8Gbc7Tt8S1MlRn8z9WOhovlaj",
+      "type": "estoque_critico",
+      "title": "Estoque crítico: Coca-Cola 2L",
+      "message": "Restam apenas 2 unidades (mínimo: 4)",
+      "link": "/estoque",
+      "id": "1cd5c77e-5dbc-4f0c-bc32-ef25df296e01",
+      "read": false,
+      "created_at": "2026-05-13T23:38:56.654Z"
+    }
+  ],
+  "integrations": {
+    "org_3C8Gbc7Tt8S1MlRn8z9WOhovlaj:whatsapp": {
+      "connected": false,
+      "settings": {
+        "connectedAt": "2026-05-13T23:38:21.907Z"
+      }
+    }
+  }
+}

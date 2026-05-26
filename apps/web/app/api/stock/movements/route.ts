@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { writeRateLimit } from '@/lib/redis/rate-limit'
 import { z } from 'zod'
+import { notificationService } from '@/lib/notifications'
 
 const MovementSchema = z.object({
   product_id: z.string().uuid(),
@@ -75,6 +76,18 @@ export async function POST(req: Request) {
 
     const { error } = await supabase.from('stock_movements').insert(movements)
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+    if (movType === 'purchase') {
+      const totalQty = parsed.data.items.reduce((sum, item) => sum + item.quantity, 0)
+      notificationService.createNotification({
+        tenantId: orgId,
+        type: 'entrada_estoque',
+        title: 'Nova entrada de mercadoria',
+        message: `${totalQty} item(ns) adicionados ao estoque via assistente`,
+        link: '/estoque'
+      }).catch(console.error)
+    }
+
     return NextResponse.json({ success: true, count: movements.length }, { status: 201 })
   }
 
@@ -101,6 +114,17 @@ export async function POST(req: Request) {
     .single()
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+  if (parsed.data.type === 'purchase') {
+    notificationService.createNotification({
+      tenantId: orgId,
+      type: 'entrada_estoque',
+      title: 'Nova entrada de mercadoria',
+      message: `Entrada de ${parsed.data.quantity} unidade(s) registrada`,
+      link: '/estoque'
+    }).catch(console.error)
+  }
+
   return NextResponse.json(data, { status: 201 })
 }
 

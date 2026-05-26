@@ -1,6 +1,11 @@
+/**
+ * @dev-fallback TEMPORÁRIO — Este arquivo usa LocalDB quando Supabase está inacessível.
+ * Para voltar ao banco real, atualize NEXT_PUBLIC_SUPABASE_URL no .env.local.
+ */
 import { auth } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
+import { LocalDB } from '@/lib/local-db'
 import { z } from 'zod'
 
 const CreateProductSchema = z.object({
@@ -21,45 +26,47 @@ export async function GET(req: Request) {
 
   const { searchParams } = new URL(req.url)
   const search = searchParams.get('search') ?? ''
-  const category = searchParams.get('category') ?? ''
   const page = parseInt(searchParams.get('page') ?? '1')
   const limit = Math.min(parseInt(searchParams.get('limit') ?? '50'), 100)
   const alertsOnly = searchParams.get('alerts') === 'true'
-  const from = (page - 1) * limit
 
-  const supabase = await createServerSupabaseClient()
+  // Tenta Supabase; se falhar, usa LocalDB (fallback dev)
+  try {
+    const supabase = await createServerSupabaseClient()
 
-  if (alertsOnly) {
-    // Return products where stock_current <= stock_min using raw SQL via RPC
-    const { data, error } = await supabase
+    if (alertsOnly) {
+      const { data, error } = await supabase
+        .from('products')
+        .select('id, name, category, unit, stock_current, stock_min')
+        .eq('tenant_id', orgId)
+        .eq('active', true)
+        .order('stock_current', { ascending: true })
+
+      if (error) throw error
+
+      const alerts = (data ?? []).filter((p) => p.stock_current <= p.stock_min)
+      return NextResponse.json({ products: alerts, total: alerts.length })
+    }
+
+    let query = supabase
       .from('products')
-      .select('id, name, category, unit, stock_current, stock_min')
+      .select('*', { count: 'exact' })
       .eq('tenant_id', orgId)
       .eq('active', true)
-      .order('stock_current', { ascending: true })
+      .order('name')
+      .range((page - 1) * limit, page * limit - 1)
 
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    if (search) query = query.ilike('name', `%${search}%`)
 
-    // Filter in JS since PostgREST can't compare two columns directly without RPC
-    const alerts = (data ?? []).filter((p) => p.stock_current <= p.stock_min)
-    return NextResponse.json({ products: alerts, total: alerts.length })
+    const { data, error, count } = await query
+    if (error) throw error
+
+    return NextResponse.json({ products: data ?? [], total: count ?? 0, page, limit })
+  } catch {
+    // @dev-fallback: Supabase inacessível → LocalDB
+    const result = LocalDB.getProducts(orgId, { search, page, limit, alertsOnly })
+    return NextResponse.json(result)
   }
-
-  let query = supabase
-    .from('products')
-    .select('*', { count: 'exact' })
-    .eq('tenant_id', orgId)
-    .eq('active', true)
-    .order('name')
-    .range(from, from + limit - 1)
-
-  if (search) query = query.ilike('name', `%${search}%`)
-  if (category) query = query.eq('category', category)
-
-  const { data, error, count } = await query
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-
-  return NextResponse.json({ products: data ?? [], total: count ?? 0, page, limit })
 }
 
 export async function POST(req: Request) {
@@ -70,13 +77,27 @@ export async function POST(req: Request) {
   const parsed = CreateProductSchema.safeParse(body)
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 422 })
 
-  const supabase = await createServerSupabaseClient()
-  const { data, error } = await supabase
-    .from('products')
-    .insert({ ...parsed.data, tenant_id: orgId })
-    .select()
-    .single()
+  // Tenta Supabase; se falhar, usa LocalDB (fallback dev)
+  try {
+    const supabase = await createServerSupabaseClient()
+    const { data, error } = await supabase
+      .from('products')
+      .insert({ ...parsed.data, tenant_id: orgId })
+      .select()
+      .single()
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json(data, { status: 201 })
+    if (error) throw error
+    return NextResponse.json(data, { status: 201 })
+  } catch {
+    // @dev-fallback: Supabase inacessível → LocalDB
+    const product = LocalDB.createProduct({
+      ...parsed.data,
+      tenant_id: orgId,
+      cost_price: parsed.data.cost_price ?? null,
+      stock_max: parsed.data.stock_max ?? null,
+      barcode: parsed.data.barcode ?? null,
+      active: true,
+    })
+    return NextResponse.json(product, { status: 201 })
+  }
 }

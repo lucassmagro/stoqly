@@ -2,18 +2,20 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { useOrganization } from '@clerk/nextjs'
+import { useOrganization, useOrganizationList } from '@clerk/nextjs'
 import { BUSINESS_TEMPLATES, type BusinessType } from '@/lib/onboarding/templates'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 
-const STEPS = ['Tipo de negócio', 'Categorias', 'Unidades', 'Pronto!']
+const STEPS = ['Sua empresa', 'Tipo de negócio', 'Categorias', 'Unidades', 'Pronto!']
 
 export default function OnboardingPage() {
   const router = useRouter()
   const { organization } = useOrganization()
+  const { createOrganization, setActive } = useOrganizationList()
   const [step, setStep] = useState(0)
+  const [companyName, setCompanyName] = useState('')
   const [businessType, setBusinessType] = useState<BusinessType | null>(null)
   const [categories, setCategories] = useState<string[]>([])
   const [units, setUnits] = useState<string[]>([])
@@ -21,12 +23,28 @@ export default function OnboardingPage() {
   const [newUnit, setNewUnit] = useState('')
   const [loading, setLoading] = useState(false)
 
+  async function handleCreateCompany() {
+    if (!companyName.trim()) return
+    setLoading(true)
+    try {
+      if (createOrganization && setActive) {
+        const org = await createOrganization({ name: companyName.trim() })
+        await setActive({ organization: org.id })
+      }
+      setStep(1)
+    } catch (err) {
+      console.error('Erro ao criar organização:', err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   function selectBusinessType(type: BusinessType) {
     const template = BUSINESS_TEMPLATES[type]
     setBusinessType(type)
     setCategories([...template.categories])
     setUnits([...template.units])
-    setStep(1)
+    setStep(2)
   }
 
   function toggleCategory(cat: string) {
@@ -48,7 +66,7 @@ export default function OnboardingPage() {
       const res = await fetch('/api/onboarding', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ businessType, categories, units }),
+        body: JSON.stringify({ companyName, businessType, categories, units }),
       })
       if (res.ok) {
         router.push('/dashboard')
@@ -85,8 +103,42 @@ export default function OnboardingPage() {
           ))}
         </div>
 
-        {/* Step 0 — Tipo de negócio */}
+        {/* Step 0 — Sua empresa */}
         {step === 0 && (
+          <div>
+            <h2 className="text-2xl font-semibold text-slate-900 mb-1">
+              Bem-vindo! Qual o nome da sua empresa?
+            </h2>
+            <p className="text-slate-500 mb-6">
+              Este nome aparecerá em seus recibos e dashboard.
+            </p>
+            <div className="flex flex-col gap-4">
+              <input
+                type="text"
+                placeholder="Ex: Mercadinho São José"
+                value={companyName}
+                onChange={(e) => setCompanyName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && companyName.trim() && !loading) {
+                    handleCreateCompany()
+                  }
+                }}
+                className="w-full px-4 py-3 border border-slate-300 rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
+                autoFocus
+              />
+              <Button 
+                onClick={handleCreateCompany} 
+                disabled={!companyName.trim() || loading} 
+                size="lg"
+              >
+                {loading ? 'Criando...' : 'Continuar →'}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Step 1 — Tipo de negócio */}
+        {step === 1 && (
           <div>
             <h2 className="text-2xl font-semibold text-slate-900 mb-1">
               Qual é o seu tipo de negócio?
@@ -111,8 +163,8 @@ export default function OnboardingPage() {
           </div>
         )}
 
-        {/* Step 1 — Categorias */}
-        {step === 1 && (
+        {/* Step 2 — Categorias */}
+        {step === 2 && (
           <div>
             <h2 className="text-2xl font-semibold text-slate-900 mb-1">
               Categorias de produtos
@@ -160,16 +212,16 @@ export default function OnboardingPage() {
               </Button>
             </div>
             <div className="flex justify-between mt-6">
-              <Button variant="ghost" onClick={() => setStep(0)}>Voltar</Button>
-              <Button onClick={() => setStep(2)} disabled={categories.length === 0}>
+              <Button variant="ghost" onClick={() => setStep(1)}>Voltar</Button>
+              <Button onClick={() => setStep(3)} disabled={categories.length === 0}>
                 Continuar
               </Button>
             </div>
           </div>
         )}
 
-        {/* Step 2 — Unidades */}
-        {step === 2 && (
+        {/* Step 3 — Unidades */}
+        {step === 3 && (
           <div>
             <h2 className="text-2xl font-semibold text-slate-900 mb-1">
               Unidades de medida
@@ -217,16 +269,16 @@ export default function OnboardingPage() {
               </Button>
             </div>
             <div className="flex justify-between mt-6">
-              <Button variant="ghost" onClick={() => setStep(1)}>Voltar</Button>
-              <Button onClick={() => setStep(3)} disabled={units.length === 0}>
+              <Button variant="ghost" onClick={() => setStep(2)}>Voltar</Button>
+              <Button onClick={() => setStep(4)} disabled={units.length === 0}>
                 Continuar
               </Button>
             </div>
           </div>
         )}
 
-        {/* Step 3 — Concluído */}
-        {step === 3 && businessType && (
+        {/* Step 4 — Concluído */}
+        {step === 4 && businessType && (
           <div className="text-center">
             <div className="text-6xl mb-4">{BUSINESS_TEMPLATES[businessType].icon}</div>
             <h2 className="text-2xl font-semibold text-slate-900 mb-2">

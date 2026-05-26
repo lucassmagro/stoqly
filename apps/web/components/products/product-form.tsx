@@ -46,6 +46,7 @@ export function ProductForm({ defaultValues, productId, categories, units }: Pro
     register,
     handleSubmit,
     setValue,
+    watch,
     formState: { errors },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -127,8 +128,27 @@ export function ProductForm({ defaultValues, productId, categories, units }: Pro
         </div>
 
         <div>
-          <Label htmlFor="cost_price">Custo (R$)</Label>
+          <Label htmlFor="cost_price">Custo de Compra (R$)</Label>
           <Input id="cost_price" type="number" step="0.01" {...register('cost_price', { valueAsNumber: true })} placeholder="0,00" className="mt-1" />
+          {errors.cost_price && <p className="text-xs text-red-500 mt-1">{errors.cost_price.message}</p>}
+        </div>
+
+        <div className="sm:col-span-2">
+          {(() => {
+            const sell = watch('sell_price')
+            const cost = watch('cost_price')
+            if (sell > 0 && cost !== undefined) {
+              const profit = sell - cost
+              const margin = (profit / sell) * 100
+              const isNegative = margin < 0
+              return (
+                <div className={`text-xs font-medium px-2 py-1 rounded-md inline-block ${isNegative ? 'bg-red-50 text-red-600' : 'bg-emerald-50 text-emerald-600'}`}>
+                  Lucro: R$ {profit.toFixed(2)} | Margem: {margin.toFixed(1)}%
+                </div>
+              )
+            }
+            return null
+          })()}
         </div>
 
         <div>

@@ -4,7 +4,9 @@ import Link from 'next/link'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { AlertTriangle, ArrowRight } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 interface StockAlert {
   id: string
@@ -22,8 +24,8 @@ interface StockAlertsProps {
 export function StockAlerts({ data, loading }: StockAlertsProps) {
   if (loading) {
     return (
-      <Card>
-        <CardHeader className="pb-2">
+      <Card className="h-[400px] flex flex-col">
+        <CardHeader className="pb-2 shrink-0">
           <Skeleton className="h-5 w-40" />
         </CardHeader>
         <CardContent className="space-y-2">
@@ -41,8 +43,8 @@ export function StockAlerts({ data, loading }: StockAlertsProps) {
   const isEmpty = !data || data.length === 0
 
   return (
-    <Card className={data && data.length > 0 ? 'border-amber-200 bg-amber-50/30' : ''}>
-      <CardHeader className="pb-2">
+    <Card className={cn("h-[400px] flex flex-col", data && data.length > 0 ? 'border-amber-200 bg-amber-50/30' : '')}>
+      <CardHeader className="pb-2 shrink-0">
         <CardTitle className="text-sm font-semibold text-slate-700 flex items-center gap-2">
           {data && data.length > 0 && <AlertTriangle size={15} className="text-amber-500" />}
           Alertas de estoque
@@ -53,14 +55,14 @@ export function StockAlerts({ data, loading }: StockAlertsProps) {
           )}
         </CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-1 overflow-hidden">
         {isEmpty ? (
-          <div className="py-6 flex flex-col items-center justify-center text-sm text-slate-400 gap-1">
+          <div className="h-full flex flex-col items-center justify-center text-sm text-slate-400 gap-1">
             <span className="text-2xl">✅</span>
             <span>Estoque em dia!</span>
           </div>
         ) : (
-          <>
+          <ScrollArea className="h-full pr-4">
             <div className="space-y-2 mb-3">
               {data!.slice(0, 5).map((product) => (
                 <div key={product.id} className="flex items-center justify-between">
@@ -83,12 +85,12 @@ export function StockAlerts({ data, loading }: StockAlertsProps) {
             {data!.length > 5 && (
               <Link
                 href="/estoque?filter=alerts"
-                className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 cursor-pointer"
+                className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 cursor-pointer mt-2"
               >
                 Ver todos ({data!.length}) <ArrowRight size={12} />
               </Link>
             )}
-          </>
+          </ScrollArea>
         )}
       </CardContent>
     </Card>

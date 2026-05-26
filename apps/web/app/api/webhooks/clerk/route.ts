@@ -83,7 +83,7 @@ export async function POST(req: Request) {
       subscription_status: 'inactive',
     })
 
-    if (error) {
+    if (error && error.code !== '23505') {
       console.error('[Clerk webhook] Erro ao criar tenant:', error)
       return NextResponse.json({ error: 'Erro ao criar tenant' }, { status: 500 })
     }

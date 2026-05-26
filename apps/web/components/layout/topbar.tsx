@@ -1,8 +1,7 @@
 'use client'
 
 import { UserButton } from '@clerk/nextjs'
-import { useTheme } from 'next-themes'
-import { Bell, Menu, MessageSquare, Sun, Moon } from 'lucide-react'
+import { Bell, Menu, MessageSquare } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 interface TopbarProps {
@@ -12,10 +11,9 @@ interface TopbarProps {
 }
 
 export function Topbar({ onOpenChat, onOpenMenu, stockAlertsCount = 0 }: TopbarProps) {
-  const { theme, setTheme } = useTheme()
 
   return (
-    <header className="h-14 border-b border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900 flex items-center px-4 gap-3 shrink-0">
+    <header className="h-14 border-b border-slate-200 bg-white flex items-center px-4 gap-3 shrink-0">
       {/* Menu mobile */}
       <button
         onClick={onOpenMenu}
@@ -49,15 +47,6 @@ export function Topbar({ onOpenChat, onOpenMenu, stockAlertsCount = 0 }: TopbarP
             {stockAlertsCount > 99 ? '99+' : stockAlertsCount}
           </span>
         )}
-      </button>
-
-      {/* Toggle dark mode */}
-      <button
-        onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-        className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 cursor-pointer p-1"
-        aria-label="Alternar tema"
-      >
-        {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
       </button>
 
       {/* User */}

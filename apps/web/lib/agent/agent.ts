@@ -13,12 +13,17 @@ async function getCheckpointer() {
   if (checkpointerInstance) return checkpointerInstance
 
   const dbUrl = process.env.SUPABASE_DB_URL
-  if (dbUrl) {
-    const saver = PostgresSaver.fromConnString(dbUrl)
-    await saver.setup()
-    checkpointerInstance = saver
+  if (dbUrl && process.env.ENABLE_DEV_ROUTES !== 'true') {
+    try {
+      const saver = PostgresSaver.fromConnString(dbUrl)
+      await saver.setup()
+      checkpointerInstance = saver
+    } catch (error) {
+      console.warn('[Agent] Erro ao conectar no PostgresSaver. Usando MemorySaver.', error)
+      checkpointerInstance = new MemorySaver()
+    }
   } else {
-    console.warn('[Agent] SUPABASE_DB_URL nao configurada — usando MemorySaver (sessoes nao persistem entre workers)')
+    console.warn('[Agent] Ambiente DEV ou SUPABASE_DB_URL ausente — usando MemorySaver')
     checkpointerInstance = new MemorySaver()
   }
 

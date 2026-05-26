@@ -48,13 +48,19 @@ export function ChatSheet({ open, onClose }: ChatSheetProps) {
   const [loading, setLoading] = useState(false)
   const [sessionId] = useState(() => crypto.randomUUID())
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null)
-  const [pendingConfirmCallback, setPendingConfirmCallback] = useState<(() => void) | null>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
+
+  useEffect(() => {
+    if (inputRef.current) {
+      inputRef.current.style.height = 'auto'
+      inputRef.current.style.height = `${inputRef.current.scrollHeight}px`
+    }
+  }, [input])
 
   const sendMessage = useCallback(async (text: string) => {
     if (!text.trim() || loading) return

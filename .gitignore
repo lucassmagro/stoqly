@@ -7,3 +7,6 @@ node_modules
 next-env.d.ts
 .DS_Store
 npm-debug.log*
+
+# Mock DB para desenvolvimento
+.tmp/mock-db.json

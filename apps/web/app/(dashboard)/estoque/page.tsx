@@ -25,8 +25,8 @@ function EstoqueContent() {
       const res = await fetch(`/api/products?${params}`)
       const data = await res.json()
       setProducts(data.products ?? [])
-    } catch {
-      setProducts([])
+    } catch (err) {
+      console.error('Fetch products error:', err)
     } finally {
       setLoading(false)
     }

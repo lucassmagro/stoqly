@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -35,13 +35,33 @@ const PAYMENT_OPTIONS = [
   { value: 'credit', label: 'Crédito' },
 ]
 
-export function PdvForm({ products }: PdvFormProps) {
+export function PdvForm({ products: initialProducts }: PdvFormProps) {
   const router = useRouter()
+  const [products, setProducts] = useState<Product[]>(initialProducts)
   const [items, setItems] = useState<SaleItem[]>([])
   const [paymentMethod, setPaymentMethod] = useState('pix')
   const [discount, setDiscount] = useState(0)
   const [productSearch, setProductSearch] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [loading, setLoading] = useState(false)
+
+  const fetchProducts = useCallback(async () => {
+    setLoading(true)
+    try {
+      const res = await fetch('/api/products?limit=100&alerts=false')
+      const data = await res.json()
+      // Filter out products without stock for POS
+      setProducts((data.products ?? []).filter((p: any) => p.stock_current > 0))
+    } catch (err) {
+      console.error('POS fetch products error:', err)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchProducts()
+  }, [fetchProducts])
 
   const filteredProducts = products.filter(
     (p) => p.name.toLowerCase().includes(productSearch.toLowerCase()) && p.stock_current > 0
@@ -139,18 +159,18 @@ export function PdvForm({ products }: PdvFormProps) {
           {productSearch && filteredProducts.length > 0 && (
             <div className="mt-1 border border-slate-200 rounded-lg bg-white shadow-sm divide-y divide-slate-100 max-h-48 overflow-y-auto">
               {filteredProducts.slice(0, 8).map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => addItem(p)}
-                  className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-slate-50 text-left cursor-pointer"
-                >
-                  <div>
-                    <span className="text-sm font-medium text-slate-900">{p.name}</span>
-                    <span className="text-xs text-slate-500 ml-2">({p.stock_current} {p.unit})</span>
-                  </div>
-                  <span className="text-sm font-medium text-slate-700">{formatCurrency(p.sell_price)}</span>
-                </button>
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => addItem(p)}
+                    className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-slate-50 text-left cursor-pointer group"
+                  >
+                    <div className="pointer-events-none">
+                      <span className="text-sm font-medium text-slate-900">{p.name}</span>
+                      <span className="text-xs text-slate-500 ml-2">({p.stock_current} {p.unit})</span>
+                    </div>
+                    <span className="text-sm font-medium text-slate-700 pointer-events-none">{formatCurrency(p.sell_price)}</span>
+                  </button>
               ))}
             </div>
           )}

@@ -19,7 +19,7 @@ interface WeekdayChartProps {
 function CustomTooltip({ active, payload, label }: { active?: boolean; payload?: Array<{ value: number; name: string }>; label?: string }) {
   if (!active || !payload?.length) return null
   return (
-    <div className="bg-white border border-slate-200 rounded-lg shadow-lg px-3 py-2">
+    <div className="bg-white border border-slate-200 rounded-lg shadow-lg px-3 py-2 z-50 relative pointer-events-none">
       <p className="text-xs text-slate-500 mb-1">{label}</p>
       <p className="text-sm font-semibold text-slate-900">{formatCurrency(payload[0].value)}</p>
       {payload[1] && (
@@ -46,18 +46,22 @@ export function WeekdayChart({ data, loading }: WeekdayChartProps) {
   const isEmpty = !data || data.length === 0
 
   return (
-    <Card>
-      <CardHeader className="pb-2">
+    <Card className="h-[400px] flex flex-col">
+      <CardHeader className="pb-2 shrink-0">
         <CardTitle className="text-sm font-semibold text-slate-700">Vendas por dia da semana</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-1 overflow-hidden">
         {isEmpty ? (
-          <div className="h-40 flex items-center justify-center text-sm text-slate-400">
+          <div className="h-full flex items-center justify-center text-sm text-slate-400">
             Sem dados suficientes ainda
           </div>
         ) : (
-          <ResponsiveContainer width="100%" height={160}>
-            <BarChart data={data} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
+          <ResponsiveContainer width="100%" height={280}>
+            <BarChart 
+              data={data} 
+              margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
+              accessibilityLayer
+            >
               <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
               <XAxis
                 dataKey="weekday"
@@ -69,11 +73,19 @@ export function WeekdayChart({ data, loading }: WeekdayChartProps) {
                 tick={{ fontSize: 11, fill: '#94a3b8' }}
                 tickLine={false}
                 axisLine={false}
-                tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`}
+                tickFormatter={(v) => v >= 1000 ? `R$${(v / 1000).toFixed(1)}k` : `R$${v}`}
                 width={44}
               />
-              <Tooltip content={<CustomTooltip />} />
-              <Bar dataKey="total" fill="#2563EB" radius={[4, 4, 0, 0]} />
+              <Tooltip 
+                content={<CustomTooltip />} 
+                isAnimationActive={false}
+              />
+              <Bar 
+                dataKey="total" 
+                fill="#2563EB" 
+                radius={[4, 4, 0, 0]} 
+                style={{ cursor: 'pointer' }}
+              />
             </BarChart>
           </ResponsiveContainer>
         )}

@@ -9,6 +9,8 @@ import { BUSINESS_TEMPLATES } from '@/lib/onboarding/templates'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 
+import { DeleteProductButton } from '@/components/products/delete-product-button'
+
 export const metadata = { title: 'Produto' }
 
 interface StockMovement {
@@ -55,7 +57,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   return (
     <div className="space-y-8">
-      <PageHeader title={product.name} description={`${product.category} · ${product.unit}`} />
+      <PageHeader 
+        title={product.name} 
+        description={`${product.category} · ${product.unit}`} 
+        action={<DeleteProductButton productId={product.id} productName={product.name} />}
+      />
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {[
@@ -78,6 +84,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           unit: product.unit,
           sell_price: product.sell_price,
           cost_price: product.cost_price ?? undefined,
+          stock_current: product.stock_current,
           stock_min: product.stock_min,
         }}
         productId={product.id}

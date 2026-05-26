@@ -8,27 +8,38 @@ const isPublicRoute = createRouteMatcher([
   '/sign-up(.*)',
   '/api/webhooks/(.*)',
   '/api/cron/(.*)',
+  '/api/dev/login',
+  '/api/agent',
 ])
 
 export const proxy = clerkMiddleware(async (auth, req) => {
-  if (!isPublicRoute(req)) {
-    await auth.protect()
+  // 1. Obter estado de autenticação
+  let { userId, orgId } = await auth()
+
+  // 2. E2E Mocking: flags na URL para simular cenários (somente com ENABLE_DEV_ROUTES)
+  if (process.env.ENABLE_DEV_ROUTES === 'true') {
+    if (req.nextUrl.searchParams.get('mock_no_org') === '1') {
+      orgId = null as any
+    } else if (req.nextUrl.searchParams.get('mock_has_org') === '1') {
+      orgId = 'fake_org_id' as any
+    }
   }
 
-  const { userId, orgId } = await auth()
+  // 3. Se o usuário está logado mas NÃO tem organização (Tenant), redirecionar para onboarding
+  if (userId && !orgId && !req.nextUrl.pathname.startsWith('/onboarding') && !req.nextUrl.pathname.startsWith('/api/')) {
+    const url = new URL('/onboarding', req.url)
+    return NextResponse.redirect(url)
+  }
 
-  // Redirecionar para onboarding se tenant não configurou o negócio ainda
-  if (
-    userId &&
-    orgId &&
-    !req.nextUrl.pathname.startsWith('/onboarding') &&
-    !req.nextUrl.pathname.startsWith('/api/')
-  ) {
-    // A verificação de onboarding é feita no layout do dashboard para evitar
-    // chamadas ao banco em cada request do proxy
-    if (req.nextUrl.pathname === '/dashboard' || req.nextUrl.pathname === '/') {
-      return NextResponse.next()
-    }
+  // 4. Se o usuário JÁ TEM organização, não deve acessar o onboarding novamente
+  if (userId && orgId && req.nextUrl.pathname.startsWith('/onboarding')) {
+    const url = new URL('/dashboard', req.url)
+    return NextResponse.redirect(url)
+  }
+
+  // 5. Proteger rotas que exigem autenticação (depois dos checks de onboarding)
+  if (!isPublicRoute(req)) {
+    await auth.protect()
   }
 
   return NextResponse.next()

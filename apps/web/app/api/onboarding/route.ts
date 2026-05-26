@@ -2,9 +2,11 @@ import { auth } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getTemplate, type BusinessType } from '@/lib/onboarding/templates'
+import { slugify } from '@/lib/utils'
 import { z } from 'zod'
 
 const onboardingSchema = z.object({
+  companyName: z.string().min(2),
   businessType: z.enum([
     'distributor', 'restaurant', 'pharmacy', 'clothing', 'petshop', 'grocery', 'other'
   ]),
@@ -24,19 +26,23 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Dados inválidos', details: parsed.error.format() }, { status: 400 })
   }
 
-  const { businessType, categories, units } = parsed.data
+  const { companyName, businessType, categories, units } = parsed.data
   const supabase = createAdminClient()
 
-  // Salvar configurações do tenant
+  // Salvar configurações do tenant (upsert para evitar race conditions com o webhook)
   const { error } = await supabase
     .from('tenants')
-    .update({
+    .upsert({
+      id: orgId,
+      name: companyName,
+      slug: slugify(companyName),
       business_type: businessType,
       custom_categories: categories,
       custom_units: units,
       onboarding_completed: true,
-    })
-    .eq('id', orgId)
+      plan: 'starter',
+      subscription_status: 'inactive'
+    }, { onConflict: 'id' })
 
   if (error) {
     console.error('[Onboarding] Erro ao salvar:', error)

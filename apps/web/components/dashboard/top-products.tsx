@@ -41,11 +41,11 @@ export function TopProducts({ data, loading }: TopProductsProps) {
   const maxRevenue = data ? Math.max(...data.map((p) => p.revenue), 1) : 1
 
   return (
-    <Card>
-      <CardHeader className="pb-2">
+    <Card className="h-[400px] flex flex-col">
+      <CardHeader className="pb-2 shrink-0">
         <CardTitle className="text-sm font-semibold text-slate-700">Produtos mais vendidos (mês)</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-1 overflow-hidden">
         {isEmpty ? (
           <div className="h-40 flex items-center justify-center text-sm text-slate-400">
             Nenhuma venda registrada no mês

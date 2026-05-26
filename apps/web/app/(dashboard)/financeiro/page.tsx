@@ -10,6 +10,7 @@ import { WeekdayChart } from '@/components/dashboard/weekday-chart'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { DollarSign, TrendingUp, ShoppingCart, Tag, CreditCard, Banknote, Smartphone, CircleDollarSign } from 'lucide-react'
 import { formatCurrency } from '@/lib/utils'
 import { useKpis, useRevenue, useTopProducts, useWeekday } from '@/hooks/use-analytics'
@@ -17,8 +18,8 @@ import { useKpis, useRevenue, useTopProducts, useWeekday } from '@/hooks/use-ana
 const PAYMENT_LABELS: Record<string, { label: string; icon: React.ReactNode }> = {
   pix: { label: 'PIX', icon: <Smartphone size={16} /> },
   cash: { label: 'Dinheiro', icon: <Banknote size={16} /> },
-  credit: { label: 'Credito', icon: <CreditCard size={16} /> },
-  debit: { label: 'Debito', icon: <CircleDollarSign size={16} /> },
+  credit: { label: 'Crédito', icon: <CreditCard size={16} /> },
+  debit: { label: 'Débito', icon: <CircleDollarSign size={16} /> },
 }
 
 interface PaymentBreakdown {
@@ -30,11 +31,11 @@ interface PaymentBreakdown {
 export default function FinanceiroPage() {
   const { data: kpis, isLoading: kpisLoading } = useKpis()
   const { data: revenue = [], isLoading: revenueLoading } = useRevenue(30)
-  const { data: topProducts = [] } = useTopProducts(10)
-  const { data: weekday = [] } = useWeekday()
+  const { data: topProducts = [], isLoading: topLoading } = useTopProducts(10)
+  const { data: weekday = [], isLoading: weekdayLoading } = useWeekday()
   const [period, setPeriod] = useState<'7' | '30' | '90'>('30')
 
-  const { data: recentSalesRaw = [] } = useQuery<Array<{ payment_method: string; total: number }>>({
+  const { data: recentSalesRaw = [], isLoading: salesLoading } = useQuery<Array<{ payment_method: string; total: number }>>({
     queryKey: ['analytics', 'recent_sales'],
     queryFn: async () => {
       const res = await fetch('/api/analytics?type=recent_sales')
@@ -63,7 +64,7 @@ export default function FinanceiroPage() {
     <div className="space-y-6">
       <PageHeader
         title="Financeiro"
-        description="Analise financeira detalhada do seu negocio"
+        description="Análise financeira detalhada do seu negócio"
         action={
           <div className="flex gap-1">
             {(['7', '30', '90'] as const).map((p) => (
@@ -92,26 +93,26 @@ export default function FinanceiroPage() {
           loading={kpisLoading}
         />
         <KpiCard
-          title="Receita do mes"
+          title="Receita do mês"
           value={kpis ? formatCurrency(kpis.month_revenue) : '\u2014'}
           change={kpis?.month_revenue_change}
-          changeLabel="vs mes ant."
+          changeLabel="vs mês ant."
           icon={<TrendingUp size={18} />}
           accent="emerald"
           loading={kpisLoading}
         />
         <KpiCard
-          title="Transacoes hoje"
+          title="Transações hoje"
           value={kpis ? String(kpis.today_transactions) : '\u2014'}
           icon={<ShoppingCart size={18} />}
           accent="blue"
           loading={kpisLoading}
         />
         <KpiCard
-          title="Ticket medio"
+          title="Ticket médio"
           value={kpis ? formatCurrency(kpis.avg_ticket) : '\u2014'}
           change={kpis?.avg_ticket_change}
-          changeLabel="vs mes ant."
+          changeLabel="vs mês ant."
           icon={<Tag size={18} />}
           accent="blue"
           loading={kpisLoading}
@@ -124,8 +125,19 @@ export default function FinanceiroPage() {
           <CardTitle className="text-base">Receita por forma de pagamento</CardTitle>
         </CardHeader>
         <CardContent>
-          {paymentBreakdown.length === 0 ? (
-            <p className="text-sm text-slate-500">Nenhuma venda no periodo</p>
+          {salesLoading ? (
+            <div className="space-y-4">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <Skeleton className="h-4 w-28" />
+                  <Skeleton className="h-3 flex-1 rounded-full" />
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-5 w-14 rounded-md" />
+                </div>
+              ))}
+            </div>
+          ) : paymentBreakdown.length === 0 ? (
+            <p className="text-sm text-slate-500">Nenhuma venda no período</p>
           ) : (
             <div className="space-y-3">
               {paymentBreakdown.map((p) => {
@@ -157,13 +169,13 @@ export default function FinanceiroPage() {
         </CardContent>
       </Card>
 
-      {/* Grafico de faturamento */}
+      {/* Gráfico de faturamento */}
       <RevenueChart data={revenue} loading={revenueLoading} />
 
-      {/* Analises detalhadas */}
+      {/* Análises detalhadas */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <TopProducts data={topProducts} loading={false} />
-        <WeekdayChart data={weekday} loading={false} />
+        <TopProducts data={topProducts} loading={topLoading} />
+        <WeekdayChart data={weekday} loading={weekdayLoading} />
       </div>
     </div>
   )

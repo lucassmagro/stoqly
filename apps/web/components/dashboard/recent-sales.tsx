@@ -3,6 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { formatCurrency } from '@/lib/utils'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
@@ -43,11 +44,11 @@ const STATUS_LABELS: Record<string, string> = {
 export function RecentSales({ data, loading }: RecentSalesProps) {
   if (loading) {
     return (
-      <Card>
-        <CardHeader className="pb-2">
+      <Card className="h-[400px] flex flex-col">
+        <CardHeader className="pb-2 shrink-0">
           <Skeleton className="h-5 w-36" />
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex-1 overflow-hidden">
           <div className="space-y-3">
             {Array.from({ length: 5 }).map((_, i) => (
               <div key={i} className="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
@@ -64,17 +65,18 @@ export function RecentSales({ data, loading }: RecentSalesProps) {
   const isEmpty = !data || data.length === 0
 
   return (
-    <Card>
-      <CardHeader className="pb-2">
+    <Card className="h-[400px] flex flex-col">
+      <CardHeader className="pb-2 shrink-0">
         <CardTitle className="text-sm font-semibold text-slate-700">Últimas vendas</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-1 overflow-hidden">
         {isEmpty ? (
-          <div className="py-8 flex items-center justify-center text-sm text-slate-400">
+          <div className="h-full flex items-center justify-center text-sm text-slate-400">
             Nenhuma venda registrada ainda
           </div>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <ScrollArea className="h-full pr-4">
+            <div className="divide-y divide-slate-100">
             {data!.map((sale) => (
               <div key={sale.id} className="flex items-center justify-between py-2.5">
                 <div>
@@ -93,7 +95,8 @@ export function RecentSales({ data, loading }: RecentSalesProps) {
                 </div>
               </div>
             ))}
-          </div>
+            </div>
+          </ScrollArea>
         )}
       </CardContent>
     </Card>
